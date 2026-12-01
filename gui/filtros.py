@@ -6,8 +6,9 @@ from ..api.client import MapaLabClient
 from ..layers.filtros import (
     MESES,
     Filtro,
+    admite_municipio,
     anios_y_meses,
-    campo_municipio,
+    necesita_bbox,
     es_raster_tiempo,
     Parametros,
     fecha_por_defecto,
@@ -21,6 +22,7 @@ from ..periodicidad import PeriodicidadTask
 from .menu_combo import como_menu
 from .pildora_fecha import etiqueta
 from .selector_municipios import SelectorMunicipios
+from ..tareas_municipios import BboxTask
 from ..tasks import Coordinador
 
 AYUDA_ANIO: str = ('Año que se dibuja. Arranca en el mismo periodo que usa el visor; «Todas» '
@@ -52,6 +54,7 @@ class ControlFiltros:
         self._silencio = False
         self._con_fecha = False
         self.al_mostrar: Optional[Callable[[], None]] = None
+        self.al_error: Optional[Callable[[str], None]] = None
         self.widget = self._construir()
         self.mostrar(None)
 
@@ -120,6 +123,7 @@ class ControlFiltros:
 
     def cargar_municipios(self) -> None:
         self._municipios.cargar(self._client.municipios)
+        self.mostrar(self._node)
 
     def olvidar(self) -> None:
         self._periodos.clear()
@@ -167,7 +171,32 @@ class ControlFiltros:
         anio, mes = fecha_por_defecto(node, periodos[0] if periodos else {})
         return Filtro([], anio, mes)
 
+    def _requiere_bbox(self, node: dict[str, Any]) -> bool:
+        return any(necesita_bbox(hoja) for hoja in hojas_de(node))
+
+    def _con_bbox(self, node: dict[str, Any], municipios: list[str],
+                  continuar: Callable[[], None]) -> None:
+        if (not municipios or not self._requiere_bbox(node)
+                or self._client.bbox_de(municipios) is not None):
+            continuar()
+            return
+        clave = f'bbox:{self._clave(node)}'
+        self._tareas.cancelar(clave)
+
+        def fallo(detalle: str) -> None:
+            if self.al_error is not None:
+                self.al_error(detalle)
+
+        self._tareas.lanzar(clave, BboxTask(self._client, municipios),
+                            lambda: continuar(), fallo)
+
     def con_filtro(self, node: dict[str, Any], al_tener: Listo) -> None:
+        def con_caja(filtro: Filtro, columna: Optional[str]) -> None:
+            self._con_bbox(node, filtro.municipios, lambda: al_tener(filtro, columna))
+
+        self._filtro_de(node, con_caja)
+
+    def _filtro_de(self, node: dict[str, Any], al_tener: Listo) -> None:
         if not node.get('wmsConfig'):
             actual = self._node is not None and self._clave(self._node) == self._clave(node)
             al_tener(Filtro(self.filtro().municipios if actual else []), None)
@@ -199,8 +228,8 @@ class ControlFiltros:
 
         filtro = actual or (self._por_defecto(self._node) if hoja else Filtro())
         self._silencio = True
-        campo = any(campo_municipio(h)[0] for h in hojas_de(self._node))
-        self._fila_municipio(campo and self._municipios.hay())
+        admite = any(admite_municipio(h) for h in hojas_de(self._node))
+        self._fila_municipio(admite and self._municipios.hay())
         self._municipios.fijar(filtro.municipios)
         self._ultimos = sorted(filtro.municipios)
 
@@ -240,13 +269,19 @@ class ControlFiltros:
     def parametros_de(self, node: dict[str, Any]) -> Parametros:
         actual = self._node is not None and self._clave(self._node) == self._clave(node)
         filtro = self.filtro() if actual else self._por_defecto(node)
-        return parametros(node, filtro, self._client.municipios, self.columna(node))
+        return parametros(node, filtro, self._client.municipios, self.columna(node),
+                          caja=self._client.bbox_de(filtro.municipios))
 
     def _cambio(self) -> None:
         if self._silencio or self._node is None:
             return
-        filtro = self.filtro()
-        self._al_cambiar(self._node, filtro, self.columna(self._node))
-        if sorted(filtro.municipios) != self._ultimos and self._al_acercar is not None:
-            self._al_acercar(filtro.municipios)
+        node, filtro = self._node, self.filtro()
+        acercar = sorted(filtro.municipios) != self._ultimos
         self._ultimos = sorted(filtro.municipios)
+
+        def aplicar() -> None:
+            self._al_cambiar(node, filtro, self.columna(node))
+            if acercar and self._al_acercar is not None:
+                self._al_acercar(filtro.municipios)
+
+        self._con_bbox(node, filtro.municipios, aplicar)

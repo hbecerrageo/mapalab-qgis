@@ -13,13 +13,13 @@ from ..api.client import MapaLabClient
 from ..config import (
     FOOTER_BAR_HEIGHT,
     FOOTER_LOGO_HEIGHT,
+    MODO_IIEG,
     SECTION_GAP,
     get_base_url,
     set_base_url,
 )
 from ..layers.grupos import es_grupo, quitar_grupo
 from ..layers.limites import modo_actual
-from ..layers.zoom import acercar_a_municipios
 from ..model.eventos import temas_de_eventos
 from ..model.tree import filter_tree, menu_tree
 from ..theme import apply_theme, set_role
@@ -27,6 +27,7 @@ from .actions import LayerActions
 from .arbol import ArbolCatalogo
 from .consulta import ControlConsulta, HerramientaConsulta
 from .filtros import ControlFiltros
+from .municipios import ControlMunicipios
 from .operaciones import Operaciones
 from ..tasks import CargarArbolTask, Coordinador
 from .icons import boton_de_recarga, olvidar_iconos
@@ -55,11 +56,12 @@ class MapaLabDock(QDockWidget):
         self._tareas = Coordinador()
         self._actions = LayerActions(iface, self._client, self._tareas)
         self._tree: list[dict[str, Any]] = []
-        self._filtros = ControlFiltros(self._client, self._tareas,
-                                       lambda *args: self._al_filtrar(*args),
-                                       lambda claves: acercar_a_municipios(
-                                           iface.mapCanvas(), self._client.cajas, claves,
-                                           self._en_mapa.ocupado()))
+        self._municipios = ControlMunicipios(
+            iface, self._client, self._tareas, self._mensaje,
+            lambda: self._filtros.cargar_municipios(), lambda: self._en_mapa.ocupado())
+        self._filtros = ControlFiltros(self._client, self._tareas, self._al_filtrar,
+                                       self._municipios.acercar)
+        self._filtros.al_error = self._mensaje
         self._ops = Operaciones(iface, self._client, self._tareas, self._actions, self._filtros,
                                 self._mensaje, lambda: self._tree, self)
         self._consulta = ControlConsulta(iface, self._crear_consulta)
@@ -169,8 +171,10 @@ class MapaLabDock(QDockWidget):
             self._mensaje('El catálogo aún no carga.')
             self._sincronizar_switch()
             return
-        self._reportar(self._actions.set_base_mode(self._tree, modo))
+        resultado = self._actions.set_base_mode(self._tree, modo)
+        self._reportar(resultado)
         self._sincronizar_switch()
+        self._municipios.recargar_si_cambia(modo, resultado[0])
 
     def _refresh_url_state(self) -> None:
         base_url = get_base_url()
@@ -209,7 +213,7 @@ class MapaLabDock(QDockWidget):
         if self._tareas.ocupado('arbol'):
             return
         self._cargando.iniciar()
-        tarea = CargarArbolTask(self._client, force)
+        tarea = CargarArbolTask(self._client, force, modo_actual() or MODO_IIEG)
         self._tareas.lanzar('arbol', tarea, self._arbol_listo, self._arbol_fallo)
 
     def _arbol_listo(self, arbol: list[dict[str, Any]], desde_cache: bool) -> None:
@@ -221,8 +225,7 @@ class MapaLabDock(QDockWidget):
         self._aplicar_busqueda()
         self._switch.setEnabled(True)
         self._sincronizar_switch()
-        self._mensaje('Sin conexión con el servidor: se muestra el último catálogo guardado.'
-                      if desde_cache else '')
+        self._mensaje(self._municipios.aviso_catalogo(desde_cache))
 
     def _arbol_fallo(self, detalle: str) -> None:
         self._cargando.detener()

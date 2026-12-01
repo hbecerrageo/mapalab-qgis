@@ -10,10 +10,17 @@ COLUMNA_FECHA: str = 'fecha'
 TIPO_NOMBRE: str = 'nombre'
 
 ZMG: tuple[str, ...] = (
-    '14039', '14120', '14098', '14101', '14097', '14070', '14051', '14044', '14124')
+    '14039', '14120', '14098', '14101', '14097', '14070', '14051', '14044', '14124',
+    '14002')
 
 MESES: tuple[str, ...] = (
     'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic')
+
+COLUMNA_GEOMETRIA: str = 'geom'
+
+CRS_BBOX: str = 'EPSG:6368'
+
+Caja = tuple[float, float, float, float]
 
 WORKSPACES_RASTER: frozenset = frozenset({'raster', 'lluvia', 'temperatura'})
 
@@ -74,6 +81,20 @@ def campo_municipio(node: dict[str, Any]) -> tuple[str, str]:
     return str(meta.get('municipioField') or ''), str(meta.get('municipioFieldType') or '')
 
 
+def admite_municipio(node: dict[str, Any]) -> bool:
+    return not es_raster(node)
+
+
+def necesita_bbox(node: dict[str, Any]) -> bool:
+    return admite_municipio(node) and not campo_municipio(node)[0]
+
+
+def cql_bbox(caja: Caja) -> str:
+    minx, miny, maxx, maxy = caja
+    return (f"BBOX({COLUMNA_GEOMETRIA}, {minx:.2f}, {miny:.2f}, {maxx:.2f}, {maxy:.2f}, "
+            f"'{CRS_BBOX}')")
+
+
 CAMPOS_CLAVE: tuple[str, ...] = ('clave_municipio', 'clave_geo', 'cvegeo_municipio')
 
 CAMPOS_NOMBRE: tuple[str, ...] = ('municipio', 'nombre')
@@ -91,10 +112,12 @@ def resolver_campo(node: dict[str, Any], campos: set[str]) -> None:
 
 
 def cql_municipio(node: dict[str, Any], claves: list[str],
-                  catalogo: list[dict[str, Any]]) -> str:
+                  catalogo: list[dict[str, Any]], caja: Optional[Caja] = None) -> str:
     campo, tipo = campo_municipio(node)
-    if not campo or not claves:
+    if not claves:
         return ''
+    if not campo:
+        return cql_bbox(caja) if caja is not None and necesita_bbox(node) else ''
     if tipo == TIPO_NOMBRE:
         nombres = {str(m.get('clave')): str(m.get('nombre') or '') for m in catalogo}
         valores = [nombres[clave] for clave in claves if nombres.get(clave)]
@@ -206,11 +229,12 @@ class Parametros:
 
 
 def parametros(node: dict[str, Any], filtro: Optional[Filtro], catalogo: list[dict[str, Any]],
-               columna: Optional[str], con_base: bool = True) -> Parametros:
+               columna: Optional[str], con_base: bool = True,
+               caja: Optional[Caja] = None) -> Parametros:
     base = str((node.get('wmsConfig') or {}).get('cqlFilter') or '') if con_base else ''
     if filtro is None:
         return Parametros(base)
-    municipio = cql_municipio(node, filtro.municipios, catalogo)
+    municipio = cql_municipio(node, filtro.municipios, catalogo, caja)
     if es_raster_tiempo(node):
         time_value = valor_time(node, filtro.anio, filtro.mes)
         return Parametros(combinar(base, municipio), time_value,

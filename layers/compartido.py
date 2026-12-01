@@ -23,7 +23,7 @@ from qgis.core import (
 from qgis.PyQt.QtCore import QMetaType
 
 from ..model.tree import clean_label
-from .filtros import combinar, cql_municipio, es_raster_tiempo, estilo_por_fecha
+from .filtros import Caja, combinar, cql_municipio, es_raster_tiempo, estilo_por_fecha
 from .grupos import hojas_de
 from .wms import crear_wms_layer
 
@@ -86,6 +86,8 @@ class Plan:
         self.vista: dict[str, Any] = {}
         self.mapa_base = ''
         self.anotaciones: list[dict[str, Any]] = []
+        self.caja: Optional[Caja] = None
+        self.aviso = ''
 
 
 def _nodos(nodos: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
@@ -177,7 +179,7 @@ def planear(codigo: str, sobre: dict[str, Any], arbol: list[dict[str, Any]]) -> 
 def _capa_wms(capa: CapaCompartida, plan: Plan,
               catalogo: list[dict[str, Any]]) -> Optional[QgsRasterLayer]:
     base = str((capa.node.get('wmsConfig') or {}).get('cqlFilter') or '')
-    municipio = cql_municipio(capa.node, plan.municipios, catalogo)
+    municipio = cql_municipio(capa.node, plan.municipios, catalogo, plan.caja)
     layer, _ = crear_wms_layer(capa.node, combinar(base, capa.cql, municipio),
                                capa.time_value or None, plan.modo, capa.etiqueta(),
                                estilo_por_fecha(capa.node, capa.time_value))
