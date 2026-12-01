@@ -3,7 +3,7 @@ name=MapaLab
 qgisMinimumVersion=3.40
 qgisMaximumVersion=4.99
 description=Browse and add the geospatial layer catalog of the IIEG Jalisco (MapaLab) in QGIS
-version=0.19.2
+version=0.19.3
 author=Instituto de Información Estadística y Geográfica de Jalisco
 email=contacto@iieg.gob.mx
 

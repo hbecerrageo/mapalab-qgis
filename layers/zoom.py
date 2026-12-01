@@ -28,7 +28,9 @@ def ajustar_a(canvas: Any, extension: QgsRectangle, ocupado: int = 0) -> bool:
 
 def acercar_a_municipios(canvas: Any, cajas: dict[str, tuple[float, float, float, float]],
                          claves: list[str], ocupado: int = 0) -> bool:
-    elegidas = [cajas[clave] for clave in claves if clave in cajas] or list(cajas.values())
+    elegidas = [cajas[clave] for clave in claves if clave in cajas]
+    if not claves:
+        elegidas = list(cajas.values())
     if canvas is None or not elegidas:
         return False
     caja = QgsRectangle(min(c[0] for c in elegidas), min(c[1] for c in elegidas),

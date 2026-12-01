@@ -13,6 +13,16 @@ CHANGELOG de aquel repositorio, entre sus versiones 1.117.0 y 1.128.1.
 
 ## [No publicado]
 
+## [0.19.3] - 2026-12-01
+
+### Corregido
+
+- La lista de municipios se carga también cuando el catálogo sale de la caché, con caché propia por fuente.
+- Si la lista o los contornos fallan, el complemento lo avisa en lugar de ocultar la fila o encuadrar todo Jalisco.
+- El modo IIEG/INEGI se envía como `source`: el zoom usa los contornos de la fuente activa.
+- Las capas sin campo de municipio se filtran por BBOX de los municipios elegidos, también en los mapas compartidos.
+- La ZMG incluye Acatlán de Juárez (14002): diez municipios.
+
 ## [0.19.2] - 2026-11-27
 
 ### Cambiado

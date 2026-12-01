@@ -5,7 +5,7 @@ from qgis.core import QgsApplication, QgsFeedback, QgsProject, QgsTask
 
 from .api.client import MapaLabCancelado, MapaLabClient, MapaLabError
 from .assets_cache import fetch_asset
-from .config import LOGOS
+from .config import LOGOS, MODO_IIEG
 from .identidad import (
     guardar_icono,
     icono_urls,
@@ -46,10 +46,12 @@ class CargarArbolTask(_TareaMapaLab):
     listo = pyqtSignal(list, bool)
     fallo = pyqtSignal(str)
 
-    def __init__(self, client: MapaLabClient, force: bool = False) -> None:
+    def __init__(self, client: MapaLabClient, force: bool = False,
+                 fuente: str = MODO_IIEG) -> None:
         super().__init__('MapaLab: catálogo de capas')
         self._client = client
         self._force = force
+        self._fuente = fuente
         self._arbol: list[dict[str, Any]] = []
         self._desde_cache = False
 
@@ -65,17 +67,17 @@ class CargarArbolTask(_TareaMapaLab):
         self._desde_cache = self._client.desde_cache
         self.setProgress(PESO_CATALOGO)
         self._arbol = hydrate_tree(crudo)
+        self._cargar_municipios()
         if not self._desde_cache:
-            self._cargar_municipios()
             self._precargar()
         return not self.isCanceled()
 
     def _cargar_municipios(self) -> None:
-        self._client.cargar_extras(self._feedback)
         try:
-            self._client.municipios = self._client.fetch_municipios(feedback=self._feedback)
-        except MapaLabError:
-            self._client.municipios = []
+            self._client.cargar_extras(self._feedback)
+            self._client.cargar_municipios(self._fuente, self._feedback)
+        except MapaLabCancelado:
+            return
 
     def _pendientes(self) -> list[list[str]]:
         listas: list[list[str]] = [icono_urls()]

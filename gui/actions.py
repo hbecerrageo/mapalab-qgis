@@ -7,7 +7,7 @@ from qgis.PyQt.QtGui import QCursor
 from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QWidget
 
 from ..api.client import MapaLabClient
-from ..layers.filtros import FILTRO_PROPERTY, Filtro, parametros, sufijo
+from ..layers.filtros import FILTRO_PROPERTY, Caja, Filtro, parametros, sufijo
 from ..layers.grupos import add_group_layers, es_grupo
 from ..layers.limites import aplicar_modo, modo_actual
 from ..layers.proyecto import capa_por_nodo, limpiar_selecciones, quitar_nodo
@@ -34,6 +34,9 @@ class LayerActions:
         label = clean_label(node.get('label') or '')
         extra = sufijo(filtro, self._client.municipios) if filtro is not None else ''
         return f'{label} · {extra}' if extra else label
+
+    def _caja(self, filtro: Optional[Filtro]) -> Optional[Caja]:
+        return self._client.bbox_de(filtro.municipios) if filtro is not None else None
 
     def _busy(self, active: bool) -> None:
         if active:
@@ -64,7 +67,8 @@ class LayerActions:
         self._busy(True)
         try:
             agregadas, razon, aviso = add_group_layers(
-                node, modo_actual(), completa, municipios, self._client.municipios)
+                node, modo_actual(), completa, municipios, self._client.municipios,
+                self._client.bbox_de(municipios))
         finally:
             self._busy(False)
 
@@ -74,7 +78,8 @@ class LayerActions:
 
     def _uri(self, node: dict[str, Any], completa: bool, filtro: Optional[Filtro],
              columna: Optional[str]) -> tuple[str, Any]:
-        params = parametros(node, filtro, self._client.municipios, columna, not completa)
+        params = parametros(node, filtro, self._client.municipios, columna, not completa,
+                            self._caja(filtro))
         uri = build_wms_uri(node.get('wmsConfig') or {}, params.cql, params.time_value,
                             modo_actual(), params.estilo)
         return uri, params
@@ -171,7 +176,8 @@ class LayerActions:
         if not target_dir:
             return None, ''
 
-        params = parametros(node, filtro, self._client.municipios, columna, False)
+        params = parametros(node, filtro, self._client.municipios, columna, False,
+                            self._caja(filtro))
         extra = sufijo(filtro, self._client.municipios) if filtro is not None else ''
         return DescargarVectorTask(self._client, node, target_dir, not completa,
                                    params.cql, extra), ''

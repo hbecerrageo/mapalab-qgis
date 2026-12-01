@@ -36,6 +36,7 @@ IDENTIFY_FORMAT: str = 'Feature'
 
 TREE_CACHE_FILE: str = 'layer_tree.json'
 ETAG_CACHE_FILE: str = 'layer_tree.etag'
+MUNICIPIOS_CACHE_FILE: str = 'municipios_{fuente}.json'
 
 NODE_ID_PROPERTY: str = 'mapalab/nodeId'
 
