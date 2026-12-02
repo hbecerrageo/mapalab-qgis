@@ -30,6 +30,8 @@ tags=web,wms,wfs,catalog,catalogo,geopackage,mexico,jalisco,iieg,mapalab,inegi,o
 category=Web
 icon=icon.svg
 changelog=
+    0.19.3 The municipality list also loads when the catalog comes from the cache, with its own
+    cache per boundary source, warnings when it fails, and a bounding box fallback.
     0.19.2 The selected layers title is black; the modal title stays purple.
     0.19.1 Panel and map cards minimize to a round icon button. Loading indicator for the catalog.
     The municipality menu gains shortcuts (all Jalisco, ZMG, regions) and a red trash button with
