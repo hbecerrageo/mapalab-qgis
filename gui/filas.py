@@ -32,6 +32,7 @@ def fila_servidor(al_guardar: Any) -> tuple[QWidget, QLineEdit]:
 AYUDA_COMPARTIDO: str = ('Abre un mapa compartido desde el visor: pega su enlace (…/mapa?s=…) y '
                          'trae sus capas, filtros, vista y anotaciones.')
 
+
 def boton_compartido(al_abrir: Any) -> QToolButton:
     return boton_accion(icono_asset('compartido.svg'),
                         AYUDA_COMPARTIDO, al_abrir)

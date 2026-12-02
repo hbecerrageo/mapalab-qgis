@@ -32,6 +32,7 @@ from ..layers.filtros import (
     cql_fecha,
     es_raster_tiempo,
     fecha_por_defecto,
+    necesita_bbox,
     periodicidad_raster,
     sufijo,
     valor_time,
@@ -81,11 +82,26 @@ class CompartidoTask(_TareaMapaLab):
             partes = (sufijo(Filtro([], anio, mes), []), '' if capa.visible else 'oculta')
             capa.nota = ' · '.join(parte for parte in partes if parte)
 
+    def _caja(self, plan: Plan) -> None:
+        if not plan.municipios or not any(necesita_bbox(capa.node) for capa in plan.capas):
+            return
+        fuente = plan.modo or self._client.fuente
+        plan.caja = self._client.bbox_de(plan.municipios, fuente)
+        if plan.caja is not None:
+            return
+        try:
+            plan.caja = self._client.fetch_bbox(plan.municipios, self._feedback, fuente)
+        except MapaLabCancelado:
+            raise
+        except MapaLabError as exc:
+            plan.aviso = f'No se pudo filtrar por municipio: {exc}'
+
     def run(self) -> bool:
         try:
             sobre = self._client.fetch_share(self._codigo, feedback=self._feedback)
             self._plan = planear(self._codigo, sobre, self._arbol)
             self._fechas(self._plan)
+            self._caja(self._plan)
         except MapaLabCancelado:
             return False
         except MapaLabError as exc:
@@ -216,6 +232,8 @@ class DialogoCompartido(QDialog):
         if self._canvas is not None:
             encuadrar(self._canvas, self._plan.vista)
         mensaje = f'Mapa compartido {self._plan.codigo}: {agregadas} capas.'
+        if self._plan.aviso:
+            mensaje += ' ' + self._plan.aviso
         if fallidas:
             mensaje += ' No entraron: ' + ', '.join(fallidas) + '.'
         self._al_terminar(mensaje)

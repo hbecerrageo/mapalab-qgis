@@ -8,7 +8,6 @@ from .almacen import carpeta, escribir_atomico
 from .config import (
     ICONO_ARCHIVO,
     ICONO_CACHE,
-    ICONOS_PATH,
     LOGOS,
     LOGOS_PATH,
     TEMAS_PATH,

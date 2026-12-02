@@ -77,7 +77,9 @@ def _nombre(hojas: list[dict[str, Any]], etiqueta_grupo: str) -> str:
 
 def add_group_layers(node: dict[str, Any], modo: Optional[str] = None,
                      completa: bool = False, municipios: Optional[list[str]] = None,
-                     catalogo: Optional[list[dict[str, Any]]] = None) -> tuple[int, str, str]:
+                     catalogo: Optional[list[dict[str, Any]]] = None,
+                     caja: Optional[tuple[float, float, float, float]] = None,
+                     ) -> tuple[int, str, str]:
     hojas = hojas_de(node)
     tablas = por_tabla(hojas)
     if not tablas:
@@ -93,7 +95,7 @@ def add_group_layers(node: dict[str, Any], modo: Optional[str] = None,
     for hojas_tabla in tablas.values():
         nombre = _nombre(hojas_tabla, etiqueta)
         cql, motivo = ('', '') if completa else cql_de_tabla(hojas_tabla)
-        cql = combinar(cql, cql_municipio(hojas_tabla[0], municipios or [], catalogo or []))
+        cql = combinar(cql, cql_municipio(hojas_tabla[0], municipios or [], catalogo or [], caja))
         capa, razon = crear_wms_layer(hojas_tabla[0], cql, None, modo, nombre)
         if capa is None:
             fallo = razon

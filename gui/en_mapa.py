@@ -8,6 +8,7 @@ from qgis.PyQt.QtWidgets import QWidget
 from ..layers.grupos import quitar_grupo
 from ..layers.orden import encuadrar_fila, mover_fila, municipios_de_fila
 from ..layers.zoom import acercar_a_municipios
+from .municipios import SIN_CONTORNOS
 from ..layers.proyecto import limpiar_selecciones
 from ..model.tree import find_node, has_wfs, is_downloadable
 from .boton_icono import LADO_BOTON, BotonIcono
@@ -73,7 +74,8 @@ class EnMapa:
             return
         municipios = municipios_de_fila(clave)
         if municipios:
-            acercar_a_municipios(self._canvas, self._cajas(), municipios, self.ocupado())
+            if not acercar_a_municipios(self._canvas, self._cajas(), municipios, self.ocupado()):
+                self.avisar(SIN_CONTORNOS)
         else:
             encuadrar_fila(self._canvas, clave, self.ocupado())
 
