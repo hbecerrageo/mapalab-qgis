@@ -13,6 +13,13 @@ CHANGELOG de aquel repositorio, entre sus versiones 1.117.0 y 1.128.1.
 
 ## [No publicado]
 
+## [0.19.4] - 2026-12-02
+
+### Cambiado
+
+- Correo de contacto del complemento en `metadata.txt`: renato.arroyo@iieg.gob.mx.
+- `author` nombra al desarrollador, Edgar Villarreal, junto al instituto; el `about` y el README traen los dos correos.
+
 ## [0.19.3] - 2026-12-01
 
 ### Corregido
