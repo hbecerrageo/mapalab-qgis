@@ -84,6 +84,16 @@ the QGIS plugin repository, plus flake8 as a report.
 
 Changes are listed in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
+## Authors
+
+| Role | Who |
+|---|---|
+| Developer | Edgar Villarreal · [edgar.villarreal@iieg.gob.mx](mailto:edgar.villarreal@iieg.gob.mx) |
+| Plugin repository contact | [renato.arroyo@iieg.gob.mx](mailto:renato.arroyo@iieg.gob.mx) |
+| Publisher | Instituto de Información Estadística y Geográfica de Jalisco (IIEG) |
+
+Bugs and requests go to the [issue tracker](https://github.com/iieg-oficial/mapalab-qgis/issues).
+
 ## License
 
 [MIT](LICENSE) © Instituto de Información Estadística y Geográfica de Jalisco

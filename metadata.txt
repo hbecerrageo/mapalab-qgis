@@ -3,9 +3,9 @@ name=MapaLab
 qgisMinimumVersion=3.40
 qgisMaximumVersion=4.99
 description=Browse and add the geospatial layer catalog of the IIEG Jalisco (MapaLab) in QGIS
-version=0.19.3
-author=Instituto de Información Estadística y Geográfica de Jalisco
-email=contacto@iieg.gob.mx
+version=0.19.4
+author=Edgar Villarreal, Instituto de Información Estadística y Geográfica de Jalisco
+email=renato.arroyo@iieg.gob.mx
 
 about=Brings the MapaLab layer catalog of the Institute of Statistical and Geographic Information
     of Jalisco (IIEG, Mexico) into QGIS: the same theme tree, an accent-insensitive search and the
@@ -16,6 +16,9 @@ about=Brings the MapaLab layer catalog of the Institute of Statistical and Geogr
 
     Requires network access to the MapaLab server of the IIEG, already set to
     https://iieg.jalisco.gob.mx. No external Python dependencies.
+
+    Developed by Edgar Villarreal (edgar.villarreal@iieg.gob.mx) at the IIEG. Plugin repository
+    contact: renato.arroyo@iieg.gob.mx.
 
     Lleva a QGIS el catálogo de capas de MapaLab del IIEG Jalisco: el árbol de temas, el buscador y
     la metadata institucional. Las capas entran como WMS y se descargan como GeoPackage, filtradas
@@ -30,6 +33,7 @@ tags=web,wms,wfs,catalog,catalogo,geopackage,mexico,jalisco,iieg,mapalab,inegi,o
 category=Web
 icon=icon.svg
 changelog=
+    0.19.4 New contact email for the plugin; the developer is named as author.
     0.19.3 The municipality list also loads when the catalog comes from the cache, with its own
     cache per boundary source, warnings when it fails, and a bounding box fallback.
     0.19.2 The selected layers title is black; the modal title stays purple.
