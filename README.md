@@ -17,7 +17,7 @@ the server and needs no account.
 | From | How |
 |---|---|
 | QGIS plugin manager | Plugins → Manage and Install Plugins → Settings → *Show also experimental plugins*, then search **MapaLab** |
-| ZIP | Plugins → Manage and Install Plugins → Install from ZIP, with a `mapalab-qgis-<version>.zip` built by `make zip` |
+| ZIP | Plugins → Manage and Install Plugins → Install from ZIP, with the zip downloaded from [plugins.qgis.org](https://plugins.qgis.org/plugins/mapalab/) |
 
 It comes set to the IIEG server, `https://iieg.jalisco.gob.mx`, and loads the catalog as soon as the
 panel opens. Another server (a test or internal one) can be set from Web → MapaLab →
