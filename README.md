@@ -9,7 +9,7 @@ The geospatial layer catalog of the IIEG Jalisco inside QGIS: browse the theme t
 
 The plugin reads the same catalog as the MapaLab web viewer of the Institute of Statistical and
 Geographic Information of Jalisco (IIEG, Mexico) — the same tree, search and institutional metadata —
-so a layer published there shows up here without any extra setup. It is read only: it never writes to
+so a layer published there shows up here without any extra setup. It is read-only: it never writes to
 the server and needs no account.
 
 ## Install
@@ -30,16 +30,16 @@ The interface is in Spanish, like the catalog.
 | To | Do |
 |---|---|
 | Find a layer | Type in the search box; it ignores accents |
-| See a layer | Double click it, or right click → *Agregar al mapa*. It loads as tiled WMS with the filter the catalog declares |
-| See a whole group | Double click the group, or right click → *Agregar el grupo completo*. Nodes from the same table load as one layer with their filters combined |
-| Get the whole table | Right click → *Traer la tabla completa*: skips the catalog filter |
-| Analyze the data | The download icon on the selected layer of the map card, or right click → *Descargar vectorial*, saves a GeoPackage with the current filters. It never overwrites a file: a second download is saved as `_2` |
+| See a layer | Double-click it, or right-click → *Agregar al mapa*. It loads as tiled WMS with the filter the catalog declares |
+| See a whole group | Double-click the group, or right-click → *Agregar el grupo completo*. Nodes from the same table load as one layer with their filters combined |
+| Get the whole table | Right-click → *Traer la tabla completa*: skips the catalog filter |
+| Analyze the data | The download icon on the selected layer of the map card, or right-click → *Descargar vectorial*, saves a GeoPackage with the current filters. It never overwrites a file: a second download is saved as `_2` |
 | Filter by municipality | The card on top of the map, when the selected layer supports it; changing it updates the loaded layer |
 | Change the year or month | Click the layer on the map card: it expands with its legend and a period pill before the name. The date starts on the same period the web viewer shows |
 | Reorder the layers | Drag the move icon on the map card; QGIS's layer tree follows. The − button minimizes the card and the trash can with the counter removes every layer |
 | Inspect a feature | With the panel open, click the map. The feature is copied to a *Selección — <layer>* memory layer and its attribute form opens |
 | Switch boundaries | The IIEG \| INEGI switch on the title of the map card: swaps the boundary layers and the geometry everything is drawn with |
-| Open a shared map | Web → MapaLab → *Abrir mapa compartido…*, or the paper plane icon on the panel title |
+| Open a shared map | Web → MapaLab → *Abrir mapa compartido…*, or the paper-plane icon on the panel title |
 
 ### Click to inspect
 
@@ -66,7 +66,7 @@ plain text. The optional base map is OpenStreetMap.
 | Network access to the MapaLab server | Every layer, filter and icon comes from it |
 | Nothing else | No external Python packages: only `qgis` and the standard library |
 
-All requests go through QGIS' own network manager, so proxy and certificate settings are respected.
+All requests go through QGIS's own network manager, so proxy and certificate settings are respected.
 Layers are requested as 256 px tiles so they can be cached by the server.
 
 ## Development
