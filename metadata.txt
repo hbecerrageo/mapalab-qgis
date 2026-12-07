@@ -51,7 +51,7 @@ changelog=
     downloads. Open maps shared from the web viewer with their layers, filters, view and notes.
     0.15.0 Full metadata, downloads never overwrite a GeoPackage, click queries read attributes,
     no network on the UI thread, change server from the Web menu.
-experimental=True
+experimental=False
 deprecated=False
 hasProcessingProvider=no
 server=False
